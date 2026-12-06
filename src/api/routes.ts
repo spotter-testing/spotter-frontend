@@ -4,6 +4,8 @@ import type { LatLng, Place, RouteSearchResult, SearchParams } from "@/types"
 const http = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? "http://localhost:8000/api",
   timeout: 90_000, // free-tier backends can take a while to wake up
+  // Skips ngrok's free-tier interstitial page when the API is served through a tunnel.
+  headers: { "ngrok-skip-browser-warning": "true" },
 })
 
 /** The API takes free text or a literal "lat,lng"; a map-picked point wins over the text. */
