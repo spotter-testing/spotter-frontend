@@ -1,17 +1,21 @@
 import axios, { isAxiosError } from "axios"
-import type { Place, RouteSearchResult, SearchParams } from "@/types"
+import type { LatLng, Place, RouteSearchResult, SearchParams } from "@/types"
 
 const http = axios.create({
   baseURL: import.meta.env.VITE_API_URL ?? "http://localhost:8000/api",
   timeout: 90_000, // free-tier backends can take a while to wake up
 })
 
+/** The API takes free text or a literal "lat,lng"; a map-picked point wins over the text. */
+const toQuery = (text: string, point?: LatLng) =>
+  point ? `${point.lat.toFixed(6)},${point.lng.toFixed(6)}` : text
+
 export async function fetchRoutes(
   params: SearchParams,
 ): Promise<RouteSearchResult> {
   const { data } = await http.post<RouteSearchResult>("/routes/", {
-    origin: params.origin,
-    destination: params.destination,
+    origin: toQuery(params.origin, params.originPoint),
+    destination: toQuery(params.destination, params.destinationPoint),
     departure: params.departure,
     load_lb: params.loadLb,
     interval_mi: params.intervalMi,
@@ -28,6 +32,23 @@ export async function fetchPlaceSuggestions(
     signal,
   })
   return data.results
+}
+
+/** Nearest road to a map click, with a readable label. Rejects outside the supported area. */
+export async function reverseGeocode(lat: number, lng: number): Promise<Place> {
+  const { data } = await http.get<Place>("/geocode/reverse/", {
+    params: { lat, lng },
+  })
+  return data
+}
+
+/** True when the backend refused a location because it is outside the United States. */
+export function isOutsideSupportedArea(error: unknown): boolean {
+  return (
+    isAxiosError(error) &&
+    (error.response?.data as { code?: string } | undefined)?.code ===
+      "outside_supported_area"
+  )
 }
 
 const FIELD_LABELS: Record<string, string> = {

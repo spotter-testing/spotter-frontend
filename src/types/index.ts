@@ -13,9 +13,18 @@ export interface Place {
   lng: number
 }
 
+export type LatLng = Pick<Place, "lat" | "lng">
+
+/** Which form field a map click is currently filling. */
+export type PickTarget = "origin" | "destination"
+
 export interface SearchParams {
+  /** Display text of the origin (what the driver sees in the form) */
   origin: string
   destination: string
+  /** Exact point picked on the map; when set it is sent instead of the text */
+  originPoint?: LatLng
+  destinationPoint?: LatLng
   /** ISO 8601 departure date/time */
   departure: string
   loadLb: number
