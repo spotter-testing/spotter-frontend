@@ -17,6 +17,10 @@ export function Panel() {
   const search = useRouteSearch()
   const slow = useSlowNotice(search.isPending)
 
+  const picking = useAppStore((s) => s.picking)
+  // On mobile the sheet folds away while a point is being picked, so the map is visible.
+  const isCollapsed = collapsed || picking !== null
+
   const view = useAppStore((s) => s.view)
   const params = useAppStore((s) => s.params)
   const routes = useAppStore((s) => s.routes)
@@ -39,7 +43,7 @@ export function Panel() {
     <aside
       className={cn(
         "absolute inset-x-0 bottom-0 z-20 flex flex-col rounded-t-2xl border-t bg-background shadow-2xl transition-[max-height] duration-300",
-        collapsed ? "max-h-[84px]" : "max-h-[62dvh]",
+        isCollapsed ? "max-h-[84px]" : "max-h-[62dvh]",
         "md:static md:max-h-none md:w-[400px] md:shrink-0 md:rounded-none md:border-t-0 md:border-r md:shadow-none",
       )}
     >
@@ -48,7 +52,7 @@ export function Panel() {
         type="button"
         onClick={() => setCollapsed((c) => !c)}
         className="flex w-full items-center justify-center py-2 md:hidden"
-        aria-label={collapsed ? "Expand panel" : "Collapse panel"}
+        aria-label={isCollapsed ? "Expand panel" : "Collapse panel"}
       >
         <span className="h-1.5 w-10 rounded-full bg-muted-foreground/30" />
       </button>
@@ -74,7 +78,7 @@ export function Panel() {
           onClick={() => setCollapsed((c) => !c)}
           aria-label="Toggle panel"
         >
-          <ChevronDown className={cn("transition-transform", collapsed && "rotate-180")} />
+          <ChevronDown className={cn("transition-transform", isCollapsed && "rotate-180")} />
         </Button>
       </header>
 
